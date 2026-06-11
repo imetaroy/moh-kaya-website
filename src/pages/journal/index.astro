@@ -1,0 +1,60 @@
+---
+import MainLayout from '@layouts/MainLayout.astro';
+import { fetchJournalPosts } from '@utils/api';
+
+const posts = await fetchJournalPosts();
+---
+
+<MainLayout 
+  title="The Journal" 
+  description="Read stories behind our ingredients, morning breakfast rituals, and the heritage of kopitiams."
+>
+  <section class="py-16 px-6 md:px-12 bg-soft-cream/10 border-b border-soft-cream/30">
+    <div class="max-w-4xl mx-auto text-center">
+      <span class="text-xs uppercase tracking-widest text-caramel-gold font-semibold mb-2 block">Brand Editorial</span>
+      <h1 class="text-3xl md:text-5xl font-serif font-medium text-forest-green mb-4">The Moh Kaya Journal</h1>
+      <p class="text-sm md:text-base text-soot-black/70 leading-relaxed max-w-lg mx-auto">
+        A slow-living publication celebrating morning rituals, culinary craftsmanship, and food stories.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-20 px-6 md:px-12 max-w-4xl mx-auto flex flex-col gap-16">
+    {posts.map(post => (
+      <article class="group grid grid-cols-1 md:grid-cols-3 gap-8 items-center border-b border-soft-cream/40 pb-12">
+        <a href={`/journal/${post.slug}`} class="md:col-span-1 block overflow-hidden rounded shadow-sm">
+          <img 
+            src={post.image} 
+            alt={post.title} 
+            class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </a>
+        <div class="md:col-span-2 flex flex-col justify-between h-full">
+          <div>
+            <div class="flex gap-3 items-center mb-2 text-xs text-soot-black/60">
+              <span>{post.date}</span>
+              <span>•</span>
+              <span>By {post.author}</span>
+            </div>
+            <a href={`/journal/${post.slug}`} class="block">
+              <h2 class="font-serif text-2xl font-medium text-forest-green group-hover:text-caramel-gold transition-colors mb-3">
+                {post.title}
+              </h2>
+            </a>
+            <p class="text-sm text-soot-black/75 leading-relaxed mb-4">
+              {post.excerpt}
+            </p>
+          </div>
+          <div>
+            <a 
+              href={`/journal/${post.slug}`} 
+              class="text-xs uppercase tracking-wider font-semibold text-caramel-gold hover:text-forest-green transition-colors inline-block"
+            >
+              Read Article →
+            </a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </section>
+</MainLayout>

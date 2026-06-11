@@ -1,0 +1,63 @@
+---
+import MainLayout from '@layouts/MainLayout.astro';
+import { fetchProducts } from '@utils/api';
+
+const products = await fetchProducts();
+---
+
+<MainLayout 
+  title="Shop Spreads" 
+  description="Explore our collection of slow-cooked Caramel, Pandan, Cardamom, Mango, and Saffron Kaya spreads."
+>
+  <section class="py-16 px-6 md:px-12 bg-soft-cream/10 border-b border-soft-cream/30">
+    <div class="max-w-4xl mx-auto text-center">
+      <span class="text-xs uppercase tracking-widest text-caramel-gold font-semibold mb-2 block">Our Collection</span>
+      <h1 class="text-3xl md:text-5xl font-serif font-medium text-forest-green mb-4">Small-Batch Kaya Spreads</h1>
+      <p class="text-sm md:text-base text-soot-black/70 leading-relaxed max-w-lg mx-auto">
+        Every jar is hand-crafted and double-boiled over low heat. We do not use artificial preservatives, thickeners, or coloring agents.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-20 px-6 md:px-12 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {products.map(product => (
+        <div class="group bg-soft-cream/15 rounded border border-soft-cream/30 overflow-hidden flex flex-col justify-between transition-all hover:shadow-md">
+          <a href={`/product/${product.slug}`} class="block overflow-hidden relative">
+            <img 
+              src={product.image} 
+              alt={product.name} 
+              class="w-full h-72 object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            {product.variants.every(v => !v.inStock) && (
+              <span class="absolute top-4 left-4 bg-forest-green text-warm-ivory text-[10px] uppercase font-semibold px-2 py-1 rounded tracking-wider">
+                Sold Out
+              </span>
+            )}
+          </a>
+          <div class="p-6 flex-grow flex flex-col justify-between">
+            <div>
+              <a href={`/product/${product.slug}`} class="block">
+                <h2 class="font-serif text-xl font-medium text-forest-green group-hover:text-caramel-gold transition-colors mb-2">
+                  {product.name}
+                </h2>
+              </a>
+              <p class="text-sm text-soot-black/75 line-clamp-2 mb-4 leading-relaxed">
+                {product.description}
+              </p>
+            </div>
+            <div class="flex justify-between items-center mt-4 pt-4 border-t border-soft-cream/40">
+              <span class="font-medium text-forest-green">₹{product.basePrice}</span>
+              <a 
+                href={`/product/${product.slug}`} 
+                class="bg-forest-green hover:bg-forest-green/90 text-warm-ivory text-xs uppercase tracking-wider font-semibold px-4 py-2 rounded transition-colors"
+              >
+                Configure
+              </a>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</MainLayout>

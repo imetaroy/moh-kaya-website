@@ -1,0 +1,159 @@
+---
+import MainLayout from '@layouts/MainLayout.astro';
+import { fetchProducts, fetchReviews } from '@utils/api';
+
+const products = await fetchProducts();
+const reviews = await fetchReviews();
+const featuredProducts = products.slice(0, 3);
+---
+
+<MainLayout title="Slow mornings and breakfast rituals">
+  <!-- Hero Section -->
+  <section class="relative bg-forest-green text-warm-ivory py-24 px-6 md:px-12 overflow-hidden">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center relative z-10">
+      <div>
+        <span class="text-xs uppercase tracking-widest text-caramel-gold font-semibold mb-4 block">Handcrafted Artisanal Kaya</span>
+        <h1 class="text-4xl md:text-6xl font-serif font-medium leading-tight mb-6 text-warm-ivory">
+          Reclaiming the Slow Morning.
+        </h1>
+        <p class="text-lg text-warm-ivory/80 leading-relaxed mb-8 max-w-lg">
+          Slow-cooked, double-boiled Southeast Asian coconut egg jam. Made in small batches in Bengaluru using authentic ingredients and pasture eggs.
+        </p>
+        <div class="flex gap-4">
+          <a 
+            href="/shop" 
+            class="bg-caramel-gold hover:bg-caramel-gold/90 text-forest-green uppercase tracking-wider text-sm font-semibold px-8 py-3.5 rounded transition-all cursor-pointer"
+          >
+            Shop Spreads
+          </a>
+          <a 
+            href="/recipes" 
+            class="border border-warm-ivory/30 hover:border-warm-ivory text-warm-ivory uppercase tracking-wider text-sm font-semibold px-8 py-3.5 rounded transition-all cursor-pointer"
+          >
+            Explore Cookbook
+          </a>
+        </div>
+      </div>
+      <div class="relative flex justify-center">
+        <div class="w-full max-w-md h-[450px] rounded overflow-hidden shadow-2xl border border-soft-cream/10">
+          <img 
+            src="https://images.unsplash.com/photo-1586788224331-947f68671cf1?q=80&w=600&auto=format&fit=crop" 
+            alt="Moh Kaya Jam Jars Toast setting" 
+            class="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fresh Batch Alert Status Banner -->
+  <section class="bg-soft-cream/30 py-4 px-6 md:px-12 border-b border-soft-cream/50 text-center">
+    <p class="text-xs md:text-sm text-forest-green tracking-wide">
+      <span class="inline-block w-2.5 h-2.5 bg-pandan-green rounded-full mr-2 animate-pulse"></span>
+      <strong>Current Batch cooked on June 10</strong>. Shipping nationally next on <strong>June 15</strong>. Limit 2 jars per client.
+    </p>
+  </section>
+
+  <!-- Featured Products Section -->
+  <section class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+    <div class="text-center mb-16">
+      <span class="text-xs uppercase tracking-widest text-caramel-gold font-semibold mb-2 block">Our Spreads</span>
+      <h2 class="text-3xl md:text-4xl font-serif font-medium text-forest-green">Artisanal Variations</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {featuredProducts.map(product => (
+        <div class="group bg-soft-cream/20 rounded border border-soft-cream/40 overflow-hidden flex flex-col justify-between transition-all hover:shadow-lg">
+          <a href={`/product/${product.slug}`} class="block overflow-hidden relative">
+            <img 
+              src={product.image} 
+              alt={product.name} 
+              class="w-full h-72 object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </a>
+          <div class="p-6 flex-grow flex flex-col justify-between">
+            <div>
+              <a href={`/product/${product.slug}`} class="block">
+                <h3 class="font-serif text-xl font-medium text-forest-green group-hover:text-caramel-gold transition-colors mb-2">
+                  {product.name}
+                </h3>
+              </a>
+              <p class="text-sm text-soot-black/75 line-clamp-2 mb-4 leading-relaxed">
+                {product.description}
+              </p>
+            </div>
+            <div class="flex justify-between items-center mt-4 pt-4 border-t border-soft-cream/40">
+              <span class="font-medium text-forest-green">From ₹{product.basePrice}</span>
+              <a 
+                href={`/product/${product.slug}`} 
+                class="text-xs uppercase tracking-wider font-semibold text-caramel-gold hover:text-forest-green transition-colors"
+              >
+                Configure Spread
+              </a>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- What is Kaya Section -->
+  <section class="bg-soft-cream/25 py-24 px-6 md:px-12 border-t border-b border-soft-cream/40">
+    <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+      <div>
+        <img 
+          src="https://images.unsplash.com/photo-1621510456681-23a23cfb5f57?q=80&w=600&auto=format&fit=crop" 
+          alt="Fresh pandan leaves on table" 
+          class="w-full h-[380px] object-cover rounded shadow-md"
+        />
+      </div>
+      <div>
+        <span class="text-xs uppercase tracking-widest text-caramel-gold font-semibold mb-2 block">Heritage Guide</span>
+        <h2 class="text-3xl font-serif font-medium text-forest-green mb-6">What is Kaya?</h2>
+        <p class="text-sm text-soot-black/80 leading-relaxed mb-4">
+          Originating from Hainanese immigrants in British Malaya, Kaya is a fragrant, sweet coconut jam thickened with eggs and scented with fresh pandan leaves.
+        </p>
+        <p class="text-sm text-soot-black/80 leading-relaxed mb-6">
+          Traditionally spread on hot, charred toast with thick cold slabs of salted butter, it represents the heart of Southeast Asian kopitiam breakfast culture.
+        </p>
+        <a 
+          href="/recipes/classic-kaya-toast" 
+          class="text-sm uppercase tracking-wider font-semibold text-forest-green hover:text-caramel-gold transition-colors inline-block"
+        >
+          View Classic Recipe →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews / Social Proof Carousel Section -->
+  <section class="py-24 px-6 md:px-12 max-w-5xl mx-auto">
+    <div class="text-center mb-16">
+      <span class="text-xs uppercase tracking-widest text-caramel-gold font-semibold mb-2 block">Morning Pleasures</span>
+      <h2 class="text-3xl font-serif font-medium text-forest-green">Customer Notes</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      {reviews.map(review => (
+        <div class="p-8 bg-soft-cream/15 rounded border border-soft-cream/30 flex flex-col justify-between">
+          <p class="text-sm italic text-soot-black/85 leading-relaxed mb-6">
+            "{review.text}"
+          </p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-soft-cream flex items-center justify-center font-bold text-forest-green uppercase text-sm">
+              {review.reviewerName[0]}
+            </div>
+            <div>
+              <h4 class="text-sm font-semibold text-forest-green">{review.reviewerName}</h4>
+              <div class="flex gap-1 text-xs text-caramel-gold">
+                {Array.from({ length: review.rating }).map(() => (
+                  <span>★</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</MainLayout>

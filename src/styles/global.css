@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest-green: hsl(150, 42%, 11%);
+  --color-caramel-gold: hsl(38, 55%, 52%);
+  --color-soft-cream: hsl(40, 36%, 93%);
+  --color-warm-ivory: hsl(40, 50%, 97%);
+  --color-pandan-green: hsl(122, 39%, 45%);
+  --color-soot-black: hsl(0, 0%, 15%);
+
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+/* Custom Base Layer & Typography */
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-warm-ivory);
+  color: var(--color-soot-black);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Premium Drop Cap for Editorial Journal */
+.editorial-drop-cap::first-letter {
+  font-family: var(--font-serif);
+  font-size: 4.5rem;
+  float: left;
+  line-height: 1;
+  margin-top: 0.25rem;
+  margin-right: 0.75rem;
+  color: var(--color-forest-green);
+  font-weight: 600;
+}
+
+/* Layout Padding Rules */
+.p-safe {
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
+}
+
+/* Print CSS Overrides for Cookbook Printer */
+@media print {
+  header, footer, nav, button, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt;
+  }
+  .print-container {
+    width: 100% !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+}

@@ -1,0 +1,64 @@
+---
+import MainLayout from '@layouts/MainLayout.astro';
+---
+
+<MainLayout title="Thank You for Your Order">
+  <section class="py-20 px-6 md:px-12 max-w-2xl mx-auto text-center flex flex-col items-center gap-6">
+    <div class="w-16 h-16 rounded-full bg-pandan-green/10 flex items-center justify-center text-pandan-green text-3xl font-bold mb-4">
+      ✓
+    </div>
+    <span class="text-xs uppercase tracking-widest text-caramel-gold font-semibold">Order Confirmed</span>
+    <h1 class="text-3xl md:text-5xl font-serif font-medium text-forest-green mb-2">
+      Your morning ritual is on its way.
+    </h1>
+    <p class="text-sm text-soot-black/70 leading-relaxed max-w-md">
+      Thank you for supporting small-batch craftsmanship. We will cook your batch fresh and ship it immediately. An email confirmation has been sent to your address.
+    </p>
+
+    <!-- Receipt Details Container -->
+    <div class="w-full bg-soft-cream/15 border border-soft-cream/40 p-6 rounded text-left my-6 flex flex-col gap-3 text-sm text-soot-black/80">
+      <h3 class="font-serif text-base font-semibold text-forest-green border-b border-soft-cream/40 pb-2 mb-2">Transaction Details</h3>
+      <div class="flex justify-between">
+        <span>Payment ID</span>
+        <span id="receipt-payment-id" class="font-mono text-xs font-semibold"></span>
+      </div>
+      <div class="flex justify-between">
+        <span>Amount Paid</span>
+        <span id="receipt-amount" class="font-semibold text-forest-green">₹0</span>
+      </div>
+    </div>
+
+    <!-- Storage Instructions Card -->
+    <div class="bg-forest-green text-warm-ivory p-6 rounded text-left w-full flex flex-col gap-3">
+      <h4 class="font-serif text-base font-medium text-caramel-gold">A Note on Storage</h4>
+      <p class="text-xs leading-relaxed text-warm-ivory/80">
+        Because Moh Kaya spreads are cooked fresh without artificial preservatives:
+      </p>
+      <ul class="list-disc pl-4 text-xs flex flex-col gap-1.5 text-warm-ivory/80">
+        <li>Refrigerate immediately upon arrival.</li>
+        <li>Always use a clean, dry spoon to serve.</li>
+        <li>Consume within 4 weeks of opening for peak fragrance and flavor.</li>
+      </ul>
+    </div>
+
+    <a 
+      href="/" 
+      class="bg-forest-green hover:bg-forest-green/90 text-warm-ivory uppercase tracking-wider text-sm font-semibold px-8 py-3 rounded mt-6 transition-all cursor-pointer"
+    >
+      Return to Morning
+    </a>
+  </section>
+
+  <!-- Query Param Sync Script -->
+  <script is:inline>
+    const urlParams = new URLSearchParams(window.location.search);
+    const paymentId = urlParams.get('payment_id') || "N/A";
+    const amount = urlParams.get('amount') || "0";
+
+    const paymentSpan = document.getElementById('receipt-payment-id');
+    const amountSpan = document.getElementById('receipt-amount');
+
+    if (paymentSpan) paymentSpan.textContent = paymentId;
+    if (amountSpan) amountSpan.textContent = `₹${amount}`;
+  </script>
+</MainLayout>

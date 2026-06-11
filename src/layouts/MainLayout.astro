@@ -1,0 +1,349 @@
+---
+import '@styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+}
+
+const { 
+  title, 
+  description = "Premium artisanal kaya jam brand inspired by Southeast Asia's iconic toast and kopitiam culture.", 
+  image = "/assets/logo.png" 
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | Moh Kaya</title>
+    <meta name="description" content={description} />
+    
+    <!-- Open Graph Metadata -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:type" content="website" />
+    
+    <!-- Preload Typography Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+    <!-- Google Analytics Tag Setup (GA4 Telemetry) -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX', { 'anonymize_ip': true });
+    </script>
+  </head>
+  <body class="bg-warm-ivory text-soot-black min-h-screen flex flex-col font-sans">
+    
+    <!-- Global Header Navigation -->
+    <header class="border-b border-soft-cream/60 py-4 px-6 md:px-12 sticky top-0 bg-warm-ivory/80 backdrop-blur-md z-40">
+      <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <!-- Logo -->
+        <a href="/" class="text-2xl font-serif font-semibold tracking-wide text-forest-green hover:opacity-80 transition-opacity">
+          Moh Kaya
+        </a>
+
+        <!-- Main Navigation Links -->
+        <nav class="hidden md:flex gap-8 text-sm font-medium tracking-wider uppercase text-forest-green/90">
+          <a href="/shop" class="hover:text-caramel-gold transition-colors">Shop</a>
+          <a href="/recipes" class="hover:text-caramel-gold transition-colors">Cookbook</a>
+          <a href="/journal" class="hover:text-caramel-gold transition-colors">Journal</a>
+          <a href="/faq" class="hover:text-caramel-gold transition-colors">FAQ</a>
+        </nav>
+
+        <!-- Right Utility Actions -->
+        <div class="flex items-center gap-4">
+          <button 
+            id="cart-toggle-btn"
+            class="relative text-forest-green hover:text-caramel-gold transition-colors font-medium tracking-wider uppercase text-sm flex items-center gap-2"
+            aria-label="Toggle Shopping Cart"
+          >
+            Cart (<span id="cart-counter-span">0</span>)
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow">
+      <slot />
+    </main>
+
+    <!-- Global Footer Layout -->
+    <footer class="bg-forest-green text-warm-ivory py-16 px-6 md:px-12 border-t border-soft-cream/10">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+        <!-- Brand Block -->
+        <div>
+          <h3 class="font-serif text-2xl font-medium tracking-wider mb-4">Moh Kaya</h3>
+          <p class="text-sm text-warm-ivory/70 leading-relaxed mb-4">
+            Artisanal double-boiled coconut egg spreads celebrating the ritual of the slow morning. Handcrafted in Bengaluru, India.
+          </p>
+        </div>
+        <!-- Column 1: Shop -->
+        <div>
+          <h4 class="text-xs uppercase tracking-widest text-caramel-gold font-semibold mb-4">Shop Spreads</h4>
+          <ul class="flex flex-col gap-2 text-sm text-warm-ivory/80">
+            <li><a href="/product/caramel-kaya" class="hover:text-caramel-gold transition-colors">Caramel Kaya</a></li>
+            <li><a href="/product/pandan-kaya" class="hover:text-caramel-gold transition-colors">Pandan Kaya</a></li>
+            <li><a href="/product/cardamom-kaya" class="hover:text-caramel-gold transition-colors">Cardamom Kaya</a></li>
+            <li><a href="/product/mango-dessert-kaya" class="hover:text-caramel-gold transition-colors">Mango Dessert Kaya</a></li>
+            <li><a href="/product/saffron-kaya" class="hover:text-caramel-gold transition-colors">Saffron Kaya</a></li>
+          </ul>
+        </div>
+        <!-- Column 2: Read -->
+        <div>
+          <h4 class="text-xs uppercase tracking-widest text-caramel-gold font-semibold mb-4">Culture</h4>
+          <ul class="flex flex-col gap-2 text-sm text-warm-ivory/80">
+            <li><a href="/recipes" class="hover:text-caramel-gold transition-colors">Recipes Cookbook</a></li>
+            <li><a href="/journal" class="hover:text-caramel-gold transition-colors">Journal Stories</a></li>
+            <li><a href="/faq" class="hover:text-caramel-gold transition-colors">Help & FAQ</a></li>
+          </ul>
+        </div>
+        <!-- Column 3: Newsletter Sign-up -->
+        <div>
+          <h4 class="text-xs uppercase tracking-widest text-caramel-gold font-semibold mb-4">Fresh Batch Alerts</h4>
+          <p class="text-xs text-warm-ivory/70 leading-relaxed mb-4">
+            Sign up to receive alerts immediately when new slow-cooked batches are released.
+          </p>
+          <form id="footer-newsletter-form" class="flex flex-col gap-2">
+            <input 
+              type="email" 
+              placeholder="Your email address" 
+              class="bg-warm-ivory/10 border border-warm-ivory/20 px-3 py-2 text-sm text-warm-ivory rounded focus:outline-none focus:border-caramel-gold transition-colors"
+              required
+            />
+            <button 
+              type="submit" 
+              class="bg-caramel-gold hover:bg-caramel-gold/90 text-forest-green font-semibold tracking-wider text-xs uppercase py-2 rounded transition-all cursor-pointer"
+            >
+              Subscribe
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="max-w-7xl mx-auto border-t border-warm-ivory/10 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-warm-ivory/50">
+        <p>© 2026 Moh Kaya. Made in India. Inspired by Kopitiam heritage.</p>
+        <div class="flex gap-6">
+          <a href="/privacy" class="hover:underline">Privacy Policy</a>
+          <a href="/terms" class="hover:underline">Terms & Conditions</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ==========================================
+         SHOPPING CART DRAWER (VANILLA TS CONTROL)
+         ========================================== -->
+    <div 
+      id="cart-drawer" 
+      class="fixed right-0 top-0 h-full w-full max-w-md bg-warm-ivory z-50 shadow-2xl transform translate-x-full transition-transform duration-300 border-l border-soft-cream/60 flex flex-col"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping Cart"
+    >
+      <!-- Cart Header -->
+      <div class="p-6 border-b border-soft-cream flex justify-between items-center bg-soft-cream/20">
+        <h3 class="font-serif text-xl font-medium text-forest-green">Your Breakfast Bag</h3>
+        <button 
+          id="cart-close-btn" 
+          class="text-forest-green hover:text-caramel-gold font-semibold uppercase text-xs tracking-widest cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+
+      <!-- Cart Items List (Dynamic) -->
+      <div id="cart-items-container" class="flex-grow overflow-y-auto p-6 flex flex-col gap-4">
+        <!-- Render empty message by default -->
+        <p class="text-sm text-soot-black/50 text-center py-12">Your bag is empty. Start exploring our spreads!</p>
+      </div>
+
+      <!-- Cart Footer & Checkout Action -->
+      <div class="p-6 border-t border-soft-cream bg-soft-cream/15 flex flex-col gap-4">
+        <div class="flex justify-between items-center text-forest-green font-medium">
+          <span>Subtotal</span>
+          <span id="cart-subtotal-span">₹0</span>
+        </div>
+        <p class="text-xs text-soot-black/60">Shipping and GST calculated at checkout.</p>
+        <a 
+          href="/checkout" 
+          id="checkout-action-btn"
+          class="block w-full text-center bg-forest-green hover:bg-forest-green/90 text-warm-ivory uppercase tracking-wider text-sm font-semibold py-3 rounded transition-colors pointer-events-none opacity-50 cursor-pointer"
+        >
+          Proceed to Checkout
+        </a>
+      </div>
+    </div>
+
+    <!-- Backdrop overlay -->
+    <div id="cart-backdrop" class="fixed inset-0 bg-forest-green/20 backdrop-blur-xs z-45 hidden opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Dynamic Cart Script -->
+    <script>
+      interface CartItem {
+        sku: string;
+        name: string;
+        variant: string;
+        price: number;
+        quantity: number;
+        image: string;
+      }
+
+      let cart: CartItem[] = [];
+
+      // Load cart on startup
+      try {
+        const stored = localStorage.getItem('mohkaya_cart');
+        if (stored) {
+          cart = JSON.parse(stored);
+        }
+      } catch (e) {
+        console.error("Failed to load cart data.");
+      }
+
+      const cartDrawer = document.getElementById('cart-drawer');
+      const cartBackdrop = document.getElementById('cart-backdrop');
+      const cartToggleBtn = document.getElementById('cart-toggle-btn');
+      const cartCloseBtn = document.getElementById('cart-close-btn');
+      const cartCounterSpan = document.getElementById('cart-counter-span');
+      const cartItemsContainer = document.getElementById('cart-items-container');
+      const cartSubtotalSpan = document.getElementById('cart-subtotal-span');
+      const checkoutActionBtn = document.getElementById('checkout-action-btn') as HTMLAnchorElement;
+
+      function updateCartUI() {
+        if (!cartCounterSpan || !cartItemsContainer || !cartSubtotalSpan || !checkoutActionBtn) return;
+
+        // Save state
+        localStorage.setItem('mohkaya_cart', JSON.stringify(cart));
+
+        // Update counts
+        const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+        cartCounterSpan.textContent = totalItems.toString();
+
+        // Calculate pricing
+        const subtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+        cartSubtotalSpan.textContent = `₹${subtotal}`;
+
+        // Enable or disable checkout
+        if (cart.length > 0) {
+          checkoutActionBtn.classList.remove('opacity-50', 'pointer-events-none');
+        } else {
+          checkoutActionBtn.classList.add('opacity-50', 'pointer-events-none');
+        }
+
+        // Render products list
+        if (cart.length === 0) {
+          cartItemsContainer.innerHTML = `<p class="text-sm text-soot-black/50 text-center py-12">Your bag is empty. Start exploring our spreads!</p>`;
+          return;
+        }
+
+        cartItemsContainer.innerHTML = cart.map(item => `
+          <div class="flex gap-4 border-b border-soft-cream/40 pb-4">
+            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded bg-soft-cream" />
+            <div class="flex-grow">
+              <h4 class="font-serif text-sm font-medium text-forest-green">${item.name}</h4>
+              <p class="text-xs text-soot-black/60 mb-2">Recipe: ${item.variant}</p>
+              <div class="flex justify-between items-center">
+                <span class="text-sm font-medium">₹${item.price}</span>
+                <div class="flex items-center border border-soft-cream rounded overflow-hidden">
+                  <button class="px-2 py-0.5 text-xs hover:bg-soft-cream/30 qty-minus-btn" data-sku="${item.sku}">-</button>
+                  <span class="px-3 py-0.5 text-xs font-medium">${item.quantity}</span>
+                  <button class="px-2 py-0.5 text-xs hover:bg-soft-cream/30 qty-plus-btn" data-sku="${item.sku}">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        // Attach quantity buttons event handlers
+        document.querySelectorAll('.qty-minus-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const sku = (e.target as HTMLButtonElement).getAttribute('data-sku');
+            if (sku) updateQuantity(sku, -1);
+          });
+        });
+
+        document.querySelectorAll('.qty-plus-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const sku = (e.target as HTMLButtonElement).getAttribute('data-sku');
+            if (sku) updateQuantity(sku, 1);
+          });
+        });
+      }
+
+      function updateQuantity(sku: string, delta: number) {
+        const index = cart.findIndex(item => item.sku === sku);
+        if (index === -1) return;
+
+        cart[index].quantity += delta;
+        if (cart[index].quantity <= 0) {
+          cart.splice(index, 1);
+        }
+        updateCartUI();
+      }
+
+      function toggleCart(show: boolean) {
+        if (!cartDrawer || !cartBackdrop) return;
+        if (show) {
+          cartDrawer.classList.remove('translate-x-full');
+          cartBackdrop.classList.remove('hidden');
+          setTimeout(() => cartBackdrop.classList.remove('opacity-0'), 10);
+        } else {
+          cartDrawer.classList.add('translate-x-full');
+          cartBackdrop.classList.add('opacity-0');
+          setTimeout(() => cartBackdrop.classList.add('hidden'), 300);
+        }
+      }
+
+      // Event Listeners
+      cartToggleBtn?.addEventListener('click', () => toggleCart(true));
+      cartCloseBtn?.addEventListener('click', () => toggleCart(false));
+      cartBackdrop?.addEventListener('click', () => toggleCart(false));
+
+      // Global Add to Cart dispatch event listener
+      window.addEventListener('add-to-cart', (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        const index = cart.findIndex(item => item.sku === detail.sku);
+
+        if (index !== -1) {
+          cart[index].quantity += 1;
+        } else {
+          cart.push({
+            sku: detail.sku,
+            name: detail.name,
+            variant: detail.variant,
+            price: detail.price,
+            quantity: 1,
+            image: detail.image
+          });
+        }
+        updateCartUI();
+        toggleCart(true);
+
+        // GA4 Telemetry push
+        // @ts-ignore
+        window.dataLayer.push({
+          event: "add_to_cart",
+          ecommerce: {
+            items: [{
+              item_name: detail.name,
+              item_variant: detail.variant,
+              price: detail.price,
+              quantity: 1
+            }]
+          }
+        });
+      });
+
+      // Init UI
+      updateCartUI();
+    </script>
+  </body>
+</html>

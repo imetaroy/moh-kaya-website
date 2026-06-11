@@ -1,0 +1,294 @@
+---
+import MainLayout from '@layouts/MainLayout.astro';
+import { fetchProducts, getProductBySlug } from '@utils/api';
+
+export async function getStaticPaths() {
+  const products = await fetchProducts();
+  return products.map(product => ({
+    params: { slug: product.slug }
+  }));
+}
+
+const { slug } = Astro.params;
+const product = await getProductBySlug(slug);
+
+if (!product) {
+  return Astro.redirect('/404');
+}
+
+// Generate Product Schema structured data
+const schemaData = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": product.name,
+  "image": product.image,
+  "description": product.description,
+  "brand": {
+    "@type": "Brand",
+    "name": "Moh Kaya"
+  },
+  "offers": product.variants.map(v => ({
+    "@type": "Offer",
+    "sku": v.sku,
+    "price": v.price,
+    "priceCurrency": "INR",
+    "availability": v.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    "url": `https://mohkaya.com/product/${product.slug}?recipe=${v.recipeType.toLowerCase()}`,
+    "name": `${product.name} — ${v.recipeType}`,
+    "itemCondition": "https://schema.org/NewCondition",
+    "seller": {
+      "@type": "Organization",
+      "name": "Moh Kaya"
+    }
+  }))
+};
+---
+
+<MainLayout 
+  title={product.name} 
+  description={product.description}
+  image={product.image}
+>
+  <!-- Schema Injection -->
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(schemaData)} />
+
+  <section class="py-16 md:py-24 px-6 md:px-12 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16 items-start">
+      
+      <!-- Product Images Gallery -->
+      <div class="flex flex-col gap-4">
+        <div class="w-full h-[500px] rounded overflow-hidden border border-soft-cream/60 shadow bg-soft-cream/10">
+          <img 
+            id="main-product-img"
+            src={product.image} 
+            alt={product.name} 
+            class="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+
+      <!-- Product Configuration Details -->
+      <div class="flex flex-col gap-6">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-caramel-gold font-semibold mb-2 block">200g Artisanal Jar</span>
+          <h1 class="text-3xl md:text-5xl font-serif font-medium text-forest-green mb-3">
+            {product.name}
+          </h1>
+          <div class="flex gap-4 items-center mb-4">
+            <span id="product-price-display" class="text-2xl font-medium text-forest-green">
+              ₹{product.basePrice}
+            </span>
+            <span id="product-stock-tag" class="text-xs font-semibold uppercase px-2 py-0.5 rounded tracking-wide"></span>
+          </div>
+          <p class="text-sm text-soot-black/80 leading-relaxed">
+            {product.description}
+          </p>
+        </div>
+
+        <!-- Dynamic Variant Selector (Choose Your Recipe) -->
+        <div class="border-t border-b border-soft-cream/50 py-6 my-2">
+          <h3 class="text-xs uppercase tracking-wider font-semibold text-forest-green mb-4">
+            Choose your recipe
+          </h3>
+          <div class="grid grid-cols-2 gap-4">
+            {product.variants.map((v, index) => (
+              <button 
+                type="button"
+                class={`variant-toggle-btn border p-4 rounded text-left flex flex-col justify-between hover:border-caramel-gold transition-all cursor-pointer ${index === 0 ? 'border-caramel-gold bg-soft-cream/10' : 'border-soft-cream bg-transparent'}`}
+                data-sku={v.sku}
+                data-price={v.price}
+                data-recipe={v.recipeType}
+                data-instock={v.inStock ? "true" : "false"}
+                data-ingredients={v.ingredients}
+                data-nutrition={v.nutritionNotes}
+                data-desc={v.variantDescription}
+              >
+                <span class="text-sm font-semibold text-forest-green block">{v.recipeType}</span>
+                <span class="text-xs text-soot-black/60 mt-1">
+                  {v.recipeType === 'Classic' ? 'Traditional egg-based' : '100% plant-based'}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Add to Cart or Waitlist Form Actions -->
+        <div>
+          <!-- Add to Cart Action -->
+          <button 
+            id="add-to-cart-action-btn"
+            class="w-full bg-forest-green hover:bg-forest-green/90 text-warm-ivory py-3.5 rounded font-semibold tracking-wider text-sm uppercase transition-colors flex justify-center items-center gap-2 cursor-pointer"
+          >
+            Add to Breakfast Bag
+          </button>
+
+          <!-- Waitlist Registration Container (Hidden by default) -->
+          <div id="waitlist-action-container" class="hidden flex flex-col gap-3 p-4 bg-soft-cream/20 border border-soft-cream rounded">
+            <p class="text-xs text-forest-green font-medium">
+              This batch is sold out. Sign up to receive alerts when the next batch is cooked.
+            </p>
+            <form id="waitlist-alert-form" class="flex gap-2">
+              <input 
+                type="email" 
+                placeholder="Email address" 
+                class="flex-grow bg-warm-ivory border border-soft-cream/80 px-3 py-2 text-xs rounded focus:outline-none focus:border-caramel-gold"
+                required
+              />
+              <button 
+                type="submit" 
+                class="bg-caramel-gold hover:bg-caramel-gold/90 text-forest-green font-semibold tracking-wider text-xs uppercase px-4 py-2 rounded transition-colors cursor-pointer"
+              >
+                Notify Me
+              </button>
+            </form>
+            <p id="waitlist-success-msg" class="text-xs text-pandan-green hidden font-medium">✓ You're added to the notification list.</p>
+          </div>
+        </div>
+
+        <!-- Accordion details (Ingredients & Nutrition) -->
+        <div class="mt-6 flex flex-col gap-4">
+          <div class="border border-soft-cream rounded overflow-hidden">
+            <button class="w-full p-4 text-left font-serif text-sm font-medium text-forest-green bg-soft-cream/10 flex justify-between items-center accordion-toggle">
+              <span>Ingredients List</span>
+              <span class="text-xs">+</span>
+            </button>
+            <div class="p-4 text-xs text-soot-black/75 border-t border-soft-cream bg-warm-ivory/30 accordion-panel">
+              <p id="ingredients-display-p"></p>
+            </div>
+          </div>
+
+          <div class="border border-soft-cream rounded overflow-hidden">
+            <button class="w-full p-4 text-left font-serif text-sm font-medium text-forest-green bg-soft-cream/10 flex justify-between items-center accordion-toggle">
+              <span>Nutrition Facts</span>
+              <span class="text-xs">+</span>
+            </button>
+            <div class="p-4 text-xs text-soot-black/75 border-t border-soft-cream bg-warm-ivory/30 accordion-panel">
+              <p id="nutrition-display-p"></p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Client Interaction script -->
+  <script is:inline define:vars={{ product }}>
+    let selectedVariant = product.variants[0];
+
+    const priceDisplay = document.getElementById('product-price-display');
+    const stockTag = document.getElementById('product-stock-tag');
+    const addToCartBtn = document.getElementById('add-to-cart-action-btn');
+    const waitlistContainer = document.getElementById('waitlist-action-container');
+    const ingredientsP = document.getElementById('ingredients-display-p');
+    const nutritionP = document.getElementById('nutrition-display-p');
+    const waitlistForm = document.getElementById('waitlist-alert-form');
+    const waitlistSuccess = document.getElementById('waitlist-success-msg');
+
+    function syncVariantUI(variant) {
+      selectedVariant = variant;
+
+      // Update pricing
+      if (priceDisplay) priceDisplay.textContent = `₹${variant.price}`;
+
+      // Update description details
+      if (ingredientsP) ingredientsP.textContent = variant.ingredients;
+      if (nutritionP) nutritionP.textContent = variant.nutritionNotes;
+
+      // Update stock status
+      if (stockTag) {
+        if (variant.inStock) {
+          stockTag.textContent = "Freshly Batched";
+          stockTag.className = "text-xs font-semibold uppercase px-2 py-0.5 rounded tracking-wide bg-pandan-green/15 text-pandan-green";
+          
+          if (addToCartBtn) addToCartBtn.classList.remove('hidden');
+          if (waitlistContainer) waitlistContainer.classList.add('hidden');
+        } else {
+          stockTag.textContent = "Sold Out";
+          stockTag.className = "text-xs font-semibold uppercase px-2 py-0.5 rounded tracking-wide bg-soot-black/10 text-soot-black/60";
+          
+          if (addToCartBtn) addToCartBtn.classList.add('hidden');
+          if (waitlistContainer) waitlistContainer.classList.remove('hidden');
+        }
+      }
+
+      // Update URL query string without reloading page
+      const url = new URL(window.location.href);
+      url.searchParams.set('recipe', variant.recipeType.toLowerCase());
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    // Attach click events to variant buttons
+    const variantButtons = document.querySelectorAll('.variant-toggle-btn');
+    variantButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Toggle styling
+        variantButtons.forEach(b => b.className = "variant-toggle-btn border border-soft-cream p-4 rounded text-left flex flex-col justify-between hover:border-caramel-gold bg-transparent transition-all cursor-pointer");
+        btn.className = "variant-toggle-btn border border-caramel-gold bg-soft-cream/10 p-4 rounded text-left flex flex-col justify-between hover:border-caramel-gold transition-all cursor-pointer";
+
+        const sku = btn.getAttribute('data-sku');
+        const found = product.variants.find(v => v.sku === sku);
+        if (found) {
+          syncVariantUI(found);
+        }
+      });
+    });
+
+    // Add to cart trigger
+    addToCartBtn?.addEventListener('click', () => {
+      const event = new CustomEvent('add-to-cart', {
+        detail: {
+          sku: selectedVariant.sku,
+          name: product.name,
+          variant: selectedVariant.recipeType,
+          price: selectedVariant.price,
+          image: selectedVariant.image
+        }
+      });
+      window.dispatchEvent(event);
+    });
+
+    // Waitlist alert submission
+    waitlistForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (waitlistSuccess) {
+        waitlistSuccess.classList.remove('hidden');
+        waitlistForm.reset();
+      }
+    });
+
+    // Init Accordion toggle panel action
+    document.querySelectorAll('.accordion-toggle').forEach(header => {
+      header.addEventListener('click', () => {
+        const panel = header.nextElementSibling;
+        const symbol = header.querySelector('span:last-child');
+        
+        if (panel.classList.contains('hidden')) {
+          panel.classList.remove('hidden');
+          symbol.textContent = '-';
+        } else {
+          panel.classList.add('hidden');
+          symbol.textContent = '+';
+        }
+      });
+    });
+
+    // Collapse panel on startup
+    document.querySelectorAll('.accordion-panel').forEach(p => p.classList.add('hidden'));
+
+    // Check query params on page load
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialRecipe = urlParams.get('recipe');
+    if (initialRecipe) {
+      const match = product.variants.find(v => v.recipeType.toLowerCase() === initialRecipe.toLowerCase());
+      if (match) {
+        const matchedBtn = document.querySelector(`.variant-toggle-btn[data-recipe="${match.recipeType}"]`);
+        if (matchedBtn) (matchedBtn as HTMLButtonElement).click();
+      } else {
+        syncVariantUI(product.variants[0]);
+      }
+    } else {
+      syncVariantUI(product.variants[0]);
+    }
+  </script>
+</MainLayout>

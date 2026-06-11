@@ -1,0 +1,63 @@
+---
+import MainLayout from '@layouts/MainLayout.astro';
+import { fetchRecipes } from '@utils/api';
+
+const recipes = await fetchRecipes();
+---
+
+<MainLayout 
+  title="Recipes Cookbook" 
+  description="Explore our collection of gourmet breakfast recipes featuring Moh Kaya spreads."
+>
+  <section class="py-16 px-6 md:px-12 bg-soft-cream/10 border-b border-soft-cream/30">
+    <div class="max-w-4xl mx-auto text-center">
+      <span class="text-xs uppercase tracking-widest text-caramel-gold font-semibold mb-2 block">The Morning Table</span>
+      <h1 class="text-3xl md:text-5xl font-serif font-medium text-forest-green mb-4">Recipes Cookbook</h1>
+      <p class="text-sm md:text-base text-soot-black/70 leading-relaxed max-w-lg mx-auto">
+        Learn how to incorporate authentic kaya jam into your morning routine, from traditional charcoal toasts to modern baking creations.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-20 px-6 md:px-12 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {recipes.map(recipe => (
+        <div class="group bg-soft-cream/15 rounded border border-soft-cream/30 overflow-hidden flex flex-col justify-between transition-all hover:shadow-md">
+          <a href={`/recipes/${recipe.slug}`} class="block overflow-hidden relative">
+            <img 
+              src={recipe.image} 
+              alt={recipe.title} 
+              class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </a>
+          <div class="p-6 flex-grow flex flex-col justify-between">
+            <div>
+              <div class="flex gap-4 items-center mb-3 text-xs text-soot-black/60 font-medium uppercase tracking-wider">
+                <span>{recipe.recipeCategory}</span>
+                <span>•</span>
+                <span>{recipe.difficulty}</span>
+              </div>
+              <a href={`/recipes/${recipe.slug}`} class="block">
+                <h2 class="font-serif text-xl font-medium text-forest-green group-hover:text-caramel-gold transition-colors mb-2">
+                  {recipe.title}
+                </h2>
+              </a>
+              <p class="text-xs text-soot-black/50">
+                Prep: {recipe.prepTime} | Cook: {recipe.cookTime}
+              </p>
+            </div>
+            <div class="flex justify-between items-center mt-6 pt-4 border-t border-soft-cream/40">
+              <span class="text-xs font-semibold uppercase text-forest-green">{recipe.totalTime} Total</span>
+              <a 
+                href={`/recipes/${recipe.slug}`} 
+                class="text-xs uppercase tracking-wider font-semibold text-caramel-gold hover:text-forest-green transition-colors"
+              >
+                View Recipe
+              </a>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</MainLayout>
